@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cornell Student Toolkit</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.0.0/dist/tabler-icons.min.css">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#ffffff;--bg2:#f7f7f5;--bg3:#f0efe8;
+    --text:#1a1a1a;--text2:#6b6b6b;--text3:#9a9a9a;
+    --border:rgba(0,0,0,0.12);--border2:rgba(0,0,0,0.22);
+    --border3:rgba(0,0,0,0.35);
+    --success:#2d7a2d;--warning:#a05c00;--danger:#a32d2d;
+    --bg-success:#eaf3de;--bg-warning:#faeeda;--bg-danger:#fcebeb;
+    --radius:8px;--radius-lg:12px;
+  }
+  @media(prefers-color-scheme:dark){
+    :root{
+      --bg:#1e1e1c;--bg2:#2a2a28;--bg3:#333330;
+      --text:#e8e8e4;--text2:#a0a09a;--text3:#666660;
+      --border:rgba(255,255,255,0.1);--border2:rgba(255,255,255,0.18);
+      --border3:rgba(255,255,255,0.28);
+      --success:#5aba5a;--warning:#d4841a;--danger:#e05555;
+      --bg-success:#173404;--bg-warning:#412402;--bg-danger:#501313;
+    }
+  }
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg3);color:var(--text);min-height:100vh;padding:1.5rem 1rem}
+  .app{max-width:960px;margin:0 auto}
+  .header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem}
+  .header h1{font-size:22px;font-weight:500}
+  .header .sub{font-size:13px;color:var(--text2);margin-top:2px}
+  .cornell-badge{font-size:12px;color:var(--text2);background:var(--bg2);padding:4px 12px;border-radius:20px;border:0.5px solid var(--border)}
+  .nav{display:flex;gap:4px;border-bottom:0.5px solid var(--border);margin-bottom:1.5rem}
+  .nav-btn{padding:9px 18px;font-size:14px;font-weight:500;background:transparent;border:none;border-bottom:2px solid transparent;color:var(--text2);cursor:pointer;transition:all .15s;border-radius:0;display:flex;align-items:center;gap:6px}
+  .nav-btn.active{color:var(--text);border-bottom-color:var(--text)}
+  .nav-btn:hover:not(.active){color:var(--text)}
+  .tab{display:none}.tab.active{display:block}
+  .card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:1rem 1.25rem;margin-bottom:1rem}
+  .card-title{font-size:11px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.75rem}
+  label{font-size:11px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:5px}
+  input[type=text],input[type=number],textarea,select{width:100%;padding:8px 10px;font-size:14px;border:0.5px solid var(--border2);border-radius:var(--radius);background:var(--bg2);color:var(--text);font-family:inherit;transition:border-color .15s}
+  input[type=text]:focus,input[type=number]:focus,textarea:focus,select:focus{outline:none;border-color:var(--border3)}
+  textarea{resize:vertical;min-height:80px;line-height:1.6}
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;font-size:13px;font-weight:500;border:0.5px solid var(--border2);border-radius:var(--radius);background:transparent;color:var(--text);cursor:pointer;font-family:inherit;transition:background .12s,transform .1s}
+  .btn:hover{background:var(--bg2)}
+  .btn:active{transform:scale(.98)}
+  .btn-primary{background:var(--text);color:var(--bg);border-color:var(--text)}
+  .btn-primary:hover{opacity:.88;background:var(--text)}
+  .btn-danger{border-color:rgba(163,45,45,.4);color:var(--danger)}
+  .btn-danger:hover{background:var(--bg-danger)}
+  .btn-sm{padding:5px 10px;font-size:12px}
+  .metric{background:var(--bg2);border-radius:var(--radius);padding:.9rem;text-align:center}
+  .metric-label{font-size:12px;color:var(--text2);margin-bottom:4px}
+  .metric-val{font-size:24px;font-weight:500}
+  .metric-val.good{color:var(--success)}
+  .metric-val.warn{color:var(--warning)}
+  .metric-val.bad{color:var(--danger)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .divider{height:0.5px;background:var(--border);margin:1rem 0}
+  .tag{display:inline-flex;align-items:center;padding:2px 9px;border-radius:20px;font-size:12px;font-weight:500}
+  .tag-a{background:#EAF3DE;color:#27500A}
+  .tag-b{background:#E6F1FB;color:#0C447C}
+  .tag-c{background:#FAEEDA;color:#633806}
+  .tag-d{background:#FAECE7;color:#4A1B0C}
+  .tag-f{background:#FCEBEB;color:#501313}
+  .note-item{padding:10px 12px;border:0.5px solid var(--border);border-radius:var(--radius);margin-bottom:6px;font-size:14px;line-height:1.6;position:relative;background:var(--bg)}
+  .note-del{position:absolute;top:8px;right:8px;background:none;border:none;cursor:pointer;color:var(--text3);font-size:16px;padding:2px;transition:color .12s}
+  .note-del:hover{color:var(--danger)}
+  .note-date{font-size:11px;color:var(--text3);margin-bottom:4px}
+  .todo-item{display:flex;align-items:flex-start;gap:10px;padding:9px 11px;border:0.5px solid var(--border);border-radius:var(--radius);margin-bottom:6px;background:var(--bg);transition:opacity .15s}
+  .todo-item.done{opacity:.6}
+  .todo-item.done .todo-text{text-decoration:line-through;color:var(--text3)}
+  .todo-item input[type=checkbox]{width:16px;height:16px;flex-shrink:0;cursor:pointer;margin-top:2px;accent-color:var(--text)}
+  .grade-row{display:grid;grid-template-columns:1fr 80px 72px 36px;gap:6px;align-items:center;margin-bottom:6px}
+  .bonus-row{display:grid;grid-template-columns:1fr 90px 36px;gap:6px;align-items:center;margin-bottom:6px}
+  .col-headers{display:grid;grid-template-columns:1fr 80px 72px 36px;gap:6px;margin-bottom:5px}
+  .col-hdr{font-size:11px;color:var(--text3);font-weight:500;text-transform:uppercase;letter-spacing:.04em}
+  .class-card{border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:1rem 1.25rem;margin-bottom:1rem;background:var(--bg)}
+  .class-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem}
+  .class-name-input{font-size:16px;font-weight:500;border:none;background:transparent;color:var(--text);font-family:inherit;padding:0;min-width:60px;max-width:240px}
+  .class-name-input:focus{outline:none;border-bottom:1px solid var(--border2)}
+  .warn-text{font-size:11px;color:var(--warning);margin-bottom:6px;display:flex;align-items:center;gap:4px}
+  .section-label{font-size:11px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+  .filter-btns{display:flex;gap:6px;margin-bottom:10px}
+  .filter-btn{padding:4px 12px;font-size:12px;border:0.5px solid var(--border2);border-radius:20px;background:transparent;color:var(--text2);cursor:pointer;font-family:inherit;transition:all .12s}
+  .filter-btn.active{background:var(--text);color:var(--bg);border-color:var(--text)}
+  .empty-state{text-align:center;padding:2.5rem;color:var(--text3);font-size:14px}
+  .save-status{font-size:12px;color:var(--text3)}
+  .gpa-table{width:100%;font-size:13px;border-collapse:collapse}
+  .gpa-table tr td{padding:4px 0}
+  .gpa-table tr td:first-child{color:var(--text2);width:60px}
+  .gpa-table tr td:last-child{color:var(--text3)}
+  .actions-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  @media(max-width:600px){
+    .grid2{grid-template-columns:1fr}
+    .grade-row{grid-template-columns:1fr 70px 65px 32px}
+    .col-headers{grid-template-columns:1fr 70px 65px 32px}
+    .nav-btn{padding:8px 12px;font-size:13px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div>
+      <h1>Student Toolkit</h1>
+      <div class="sub save-status" id="save-status">Loading...</div>
+    </div>
+    <span class="cornell-badge">Cornell University</span>
+  </div>
+
+  <div class="nav">
+    <button class="nav-btn active" onclick="switchTab('notes',this)">
+      <i class="ti ti-notebook"></i> Notes &amp; Tasks
+    </button>
+    <button class="nav-btn" onclick="switchTab('gpa',this)">
+      <i class="ti ti-chart-bar"></i> GPA Calculator
+    </button>
+    <button class="nav-btn" onclick="switchTab('grades',this)">
+      <i class="ti ti-school"></i> Grade Tracker
+    </button>
+  </div>
+
+  <!-- NOTES TAB -->
+  <div id="tab-notes" class="tab active">
+    <div class="grid2" style="align-items:start">
+      <div>
+        <div class="card">
+          <div class="card-title">Quick note</div>
+          <textarea id="note-input" placeholder="Jot something down..." style="margin-bottom:8px"></textarea>
+          <button class="btn btn-primary" onclick="addNote()" style="width:100%;justify-content:center">
+            <i class="ti ti-plus"></i> Save note
+          </button>
+        </div>
+        <div class="card">
+          <div class="card-title">Saved notes</div>
+          <div id="notes-list"></div>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="card-title">To-do list</div>
+          <div style="display:flex;gap:6px;margin-bottom:6px">
+            <input type="text" id="todo-input" placeholder="Add a task..." style="flex:1" onkeydown="if(event.key==='Enter')addTodo()">
+            <select id="todo-priority" style="width:95px">
+              <option value="normal">Normal</option>
+              <option value="urgent">Urgent</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:6px;margin-bottom:12px">
+            <input type="text" id="todo-date" placeholder="Due date (optional)" style="flex:1">
+            <button class="btn" onclick="addTodo()"><i class="ti ti-plus"></i> Add</button>
+          </div>
+          <div class="filter-btns">
+            <button class="filter-btn active" id="f-all" onclick="filterTodos('all',this)">All</button>
+            <button class="filter-btn" id="f-active" onclick="filterTodos('active',this)">Active</button>
+            <button class="filter-btn" id="f-done" onclick="filterTodos('done',this)">Done</button>
+          </div>
+          <div id="todo-list"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
+            <span class="save-status" id="todo-count"></span>
+            <button class="btn btn-danger btn-sm" onclick="clearDone()">Clear done</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GPA TAB -->
+  <div id="tab-gpa" class="tab">
+    <div class="grid2" style="align-items:start">
+      <div>
+        <div class="card">
+          <div class="card-title">Cornell grading scale</div>
+          <table class="gpa-table">
+            <tr><td><span class="tag tag-a">A+</span></td><td>4.3</td><td>97–100</td></tr>
+            <tr><td><span class="tag tag-a">A</span></td><td>4.0</td><td>93–96</td></tr>
+            <tr><td><span class="tag tag-a">A−</span></td><td>3.7</td><td>90–92</td></tr>
+            <tr><td><span class="tag tag-b">B+</span></td><td>3.3</td><td>87–89</td></tr>
+            <tr><td><span class="tag tag-b">B</span></td><td>3.0</td><td>83–86</td></tr>
+            <tr><td><span class="tag tag-b">B−</span></td><td>2.7</td><td>80–82</td></tr>
+            <tr><td><span class="tag tag-c">C+</span></td><td>2.3</td><td>77–79</td></tr>
+            <tr><td><span class="tag tag-c">C</span></td><td>2.0</td><td>73–76</td></tr>
+            <tr><td><span class="tag tag-c">C−</span></td><td>1.7</td><td>70–72</td></tr>
+            <tr><td><span class="tag tag-d">D</span></td><td>1.0</td><td>60–69</td></tr>
+            <tr><td><span class="tag tag-f">F</span></td><td>0.0</td><td>0–59</td></tr>
+          </table>
+        </div>
+        <div class="card">
+          <div class="card-title">Prior cumulative GPA</div>
+          <div class="grid2" style="margin-bottom:14px">
+            <div><label>Cumulative GPA</label><input type="number" id="prior-gpa" placeholder="e.g. 3.94" step="0.01" min="0" max="4.3" oninput="calcGPA()"></div>
+            <div><label>Credits earned</label><input type="number" id="prior-credits" placeholder="e.g. 60" min="0" oninput="calcGPA()"></div>
+          </div>
+          <div class="card-title">This semester's courses</div>
+          <div class="col-headers" style="grid-template-columns:1fr 72px 70px 36px">
+            <div class="col-hdr">Course name</div>
+            <div class="col-hdr">Credits</div>
+            <div class="col-hdr">Grade</div>
+            <div></div>
+          </div>
+          <div id="gpa-rows"></div>
+          <button class="btn" onclick="addGPARow()" style="margin-top:6px;width:100%;justify-content:center">
+            <i class="ti ti-plus"></i> Add course
+          </button>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="card-title">Results</div>
+          <div class="section-label" style="margin-bottom:8px">Prior</div>
+          <div class="grid2" style="margin-bottom:12px">
+            <div class="metric"><div class="metric-label">Credits</div><div class="metric-val" id="r-prior-credits">—</div></div>
+            <div class="metric"><div class="metric-label">GPA</div><div class="metric-val" id="r-prior-gpa">—</div></div>
+          </div>
+          <div class="section-label" style="margin-bottom:8px">This semester</div>
+          <div class="grid2" style="margin-bottom:12px">
+            <div class="metric"><div class="metric-label">Credits</div><div class="metric-val" id="r-sem-credits">—</div></div>
+            <div class="metric"><div class="metric-label">Semester GPA</div><div class="metric-val" id="r-sem-gpa">—</div></div>
+          </div>
+          <div class="divider"></div>
+          <div class="section-label" style="margin-bottom:8px">Cumulative total</div>
+          <div class="grid2" style="margin-bottom:12px">
+            <div class="metric"><div class="metric-label">Total credits</div><div class="metric-val" id="r-total-credits">—</div></div>
+            <div class="metric"><div class="metric-label">Grade points</div><div class="metric-val" id="r-total-pts">—</div></div>
+          </div>
+          <div class="metric" style="margin-top:6px">
+            <div class="metric-label">Resultant cumulative GPA</div>
+            <div class="metric-val" id="r-final-gpa" style="font-size:32px">—</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">What grade do I need?</div>
+          <p style="font-size:13px;color:var(--text2);margin-bottom:12px">Find the semester GPA needed to reach a target cumulative GPA.</p>
+          <div class="grid2" style="margin-bottom:10px">
+            <div><label>Target GPA</label><input type="number" id="target-gpa" placeholder="e.g. 3.9" step="0.01" min="0" max="4.3" oninput="calcTarget()"></div>
+            <div><label>Sem. credits</label><input type="number" id="target-credits" placeholder="e.g. 15" min="0" oninput="calcTarget()"></div>
+          </div>
+          <div class="metric"><div class="metric-label">Required semester GPA</div><div class="metric-val" id="r-target">—</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GRADES TAB -->
+  <div id="tab-grades" class="tab">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+      <p style="font-size:13px;color:var(--text2)">Track grades per class with custom categories, weights, and bonus points.</p>
+      <button class="btn btn-primary" onclick="addClass()"><i class="ti ti-plus"></i> Add class</button>
+    </div>
+    <div id="classes-container"></div>
+  </div>
+</div>
+
+<script>
+const gradeToPoints={'A+':4.3,'A':4.0,'A-':3.7,'A−':3.7,'B+':3.3,'B':3.0,'B-':2.7,'B−':2.7,'C+':2.3,'C':2.0,'C-':1.7,'C−':1.7,'D':1.0,'F':0.0};
+const gradeOptions=['A+','A','A-','B+','B','B-','C+','C','C-','D','F'];
+
+let state={notes:[],todos:[],gpaRows:[],priorGPA:'',priorCredits:'',classes:[]};
+let todoFilter='all';
+
+function save(){
+  try{
+    localStorage.setItem('cornell-toolkit-v2',JSON.stringify(state));
+    document.getElementById('save-status').textContent='Saved · '+new Date().toLocaleTimeString();
+  }catch(e){
+    document.getElementById('save-status').textContent='Storage full — clear some data';
+  }
+}
+
+function load(){
+  try{
+    const raw=localStorage.getItem('cornell-toolkit-v2');
+    if(raw){const saved=JSON.parse(raw);state={...state,...saved};}
+    document.getElementById('save-status').textContent='All changes save automatically';
+  }catch(e){
+    document.getElementById('save-status').textContent='Could not load saved data';
+  }
+  document.getElementById('prior-gpa').value=state.priorGPA||'';
+  document.getElementById('prior-credits').value=state.priorCredits||'';
+  renderNotes();renderTodos();renderGPARows();calcGPA();calcTarget();renderClasses();
+}
+
+function switchTab(tab,btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  btn.classList.add('active');
+}
+
+/* NOTES */
+function addNote(){
+  const txt=document.getElementById('note-input').value.trim();
+  if(!txt)return;
+  state.notes.unshift({id:Date.now(),text:txt,date:new Date().toLocaleDateString()});
+  document.getElementById('note-input').value='';
+  renderNotes();save();
+}
+function deleteNote(id){state.notes=state.notes.filter(n=>n.id!==id);renderNotes();save();}
+function renderNotes(){
+  const el=document.getElementById('notes-list');
+  if(!state.notes.length){el.innerHTML='<p style="font-size:13px;color:var(--text3)">No notes yet.</p>';return;}
+  el.innerHTML=state.notes.map(n=>`
+    <div class="note-item">
+      <div class="note-date">${n.date}</div>
+      <div>${n.text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\n/g,'<br>')}</div>
+      <button class="note-del" onclick="deleteNote(${n.id})" aria-label="Delete"><i class="ti ti-trash"></i></button>
+    </div>`).join('');
+}
+
+/* TODOS */
+function addTodo(){
+  const txt=document.getElementById('todo-input').value.trim();
+  if(!txt)return;
+  state.todos.push({id:Date.now(),text:txt,done:false,priority:document.getElementById('todo-priority').value,due:document.getElementById('todo-date').value.trim()});
+  document.getElementById('todo-input').value='';document.getElementById('todo-date').value='';
+  renderTodos();save();
+}
+function toggleTodo(id){const t=state.todos.find(t=>t.id===id);if(t)t.done=!t.done;renderTodos();save();}
+function deleteTodo(id){state.todos=state.todos.filter(t=>t.id!==id);renderTodos();save();}
+function clearDone(){state.todos=state.todos.filter(t=>!t.done);renderTodos();save();}
+function filterTodos(f,btn){
+  todoFilter=f;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  renderTodos();
+}
+function renderTodos(){
+  const el=document.getElementById('todo-list');
+  let items=state.todos;
+  if(todoFilter==='active')items=items.filter(t=>!t.done);
+  if(todoFilter==='done')items=items.filter(t=>t.done);
+  const urgentBg='rgba(163,45,45,.06)';const lowBg='rgba(59,109,17,.06)';
+  if(!items.length){el.innerHTML='<p style="font-size:13px;color:var(--text3);padding:8px 0">Nothing here.</p>';}
+  else{el.innerHTML=items.map(t=>`
+    <div class="todo-item${t.done?' done':''}" style="${t.priority==='urgent'?'background:'+urgentBg:t.priority==='low'?'background:'+lowBg:''}">
+      <input type="checkbox" ${t.done?'checked':''} onchange="toggleTodo(${t.id})">
+      <div style="flex:1;min-width:0">
+        <div class="todo-text" style="font-size:14px;word-break:break-word">${t.text.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</div>
+        ${t.due?`<div style="font-size:11px;color:var(--text3);margin-top:2px"><i class="ti ti-calendar" style="font-size:12px"></i> ${t.due}</div>`:''}
+      </div>
+      ${t.priority==='urgent'?`<span style="font-size:10px;font-weight:500;color:var(--danger);white-space:nowrap">urgent</span>`:''}
+      ${t.priority==='low'?`<span style="font-size:10px;font-weight:500;color:var(--success);white-space:nowrap">low</span>`:''}
+      <button style="background:none;border:none;cursor:pointer;color:var(--text3);font-size:16px;padding:2px;flex-shrink:0" onclick="deleteTodo(${t.id})" aria-label="Delete"><i class="ti ti-x"></i></button>
+    </div>`).join('');}
+  document.getElementById('todo-count').textContent=state.todos.filter(t=>!t.done).length+' remaining';
+}
+
+/* GPA */
+function addGPARow(name,credits,grade){
+  state.gpaRows.push({id:Date.now(),name:name||'',credits:credits||'',grade:grade||''});
+  renderGPARows();
+}
+function renderGPARows(){
+  const el=document.getElementById('gpa-rows');
+  if(!state.gpaRows.length){el.innerHTML='<p style="font-size:13px;color:var(--text3);margin-bottom:8px">No courses yet.</p>';return;}
+  el.innerHTML=state.gpaRows.map(r=>`
+    <div class="grade-row" style="grid-template-columns:1fr 72px 70px 36px">
+      <input type="text" value="${r.name}" placeholder="Course name" oninput="updateGPARow(${r.id},'name',this.value)">
+      <input type="number" value="${r.credits}" placeholder="Cr." min="0" max="6" step="1" oninput="updateGPARow(${r.id},'credits',this.value)">
+      <select onchange="updateGPARow(${r.id},'grade',this.value)">
+        <option value="">—</option>
+        ${gradeOptions.map(g=>`<option value="${g}"${r.grade===g?' selected':''}>${g}</option>`).join('')}
+      </select>
+      <button class="btn btn-danger" style="padding:6px 8px;justify-content:center" onclick="removeGPARow(${r.id})"><i class="ti ti-trash"></i></button>
+    </div>`).join('');
+}
+function updateGPARow(id,field,val){const r=state.gpaRows.find(r=>r.id===id);if(r)r[field]=val;calcGPA();save();}
+function removeGPARow(id){state.gpaRows=state.gpaRows.filter(r=>r.id!==id);renderGPARows();calcGPA();save();}
+function calcGPA(){
+  const pg=parseFloat(document.getElementById('prior-gpa').value)||0;
+  const pc=parseFloat(document.getElementById('prior-credits').value)||0;
+  state.priorGPA=document.getElementById('prior-gpa').value;
+  state.priorCredits=document.getElementById('prior-credits').value;
+  document.getElementById('r-prior-credits').textContent=pc||'—';
+  document.getElementById('r-prior-gpa').textContent=pg?pg.toFixed(2):'—';
+  let semCredits=0,semPts=0;
+  state.gpaRows.forEach(r=>{
+    const cr=parseFloat(r.credits)||0;
+    const gp=gradeToPoints[r.grade]??null;
+    if(cr>0&&gp!==null){semCredits+=cr;semPts+=cr*gp;}
+  });
+  const semGPA=semCredits>0?semPts/semCredits:null;
+  document.getElementById('r-sem-credits').textContent=semCredits||'—';
+  document.getElementById('r-sem-gpa').textContent=semGPA!==null?semGPA.toFixed(3):'—';
+  const totalCr=pc+semCredits,totalPts=pg*pc+semPts;
+  const finalGPA=totalCr>0?totalPts/totalCr:null;
+  document.getElementById('r-total-credits').textContent=totalCr||'—';
+  document.getElementById('r-total-pts').textContent=totalPts?totalPts.toFixed(1):'—';
+  const el=document.getElementById('r-final-gpa');
+  if(finalGPA!==null){el.textContent=finalGPA.toFixed(3);el.className='metric-val'+(finalGPA>=3.5?' good':finalGPA>=2.0?'':' warn');}
+  else{el.textContent='—';el.className='metric-val';}
+  save();
+}
+function calcTarget(){
+  const pg=parseFloat(document.getElementById('prior-gpa').value)||0;
+  const pc=parseFloat(document.getElementById('prior-credits').value)||0;
+  const tg=parseFloat(document.getElementById('target-gpa').value)||0;
+  const tc=parseFloat(document.getElementById('target-credits').value)||0;
+  const el=document.getElementById('r-target');
+  if(!pg||!pc||!tg||!tc){el.textContent='—';el.className='metric-val';return;}
+  const needed=(tg*(pc+tc)-pg*pc)/tc;
+  if(needed<=0){el.textContent='Already there!';el.className='metric-val good';}
+  else if(needed>4.3){el.textContent='Not achievable this sem';el.className='metric-val bad';}
+  else{el.textContent=needed.toFixed(3);el.className='metric-val'+(needed<=3.5?' good':' warn');}
+}
+
+/* GRADE TRACKER */
+function addClass(){
+  state.classes.push({id:Date.now(),name:'New Class',categories:[{id:Date.now()+1,name:'',grade:'',weight:'',bonus:false}]});
+  renderClasses();save();
+}
+function deleteClass(id){state.classes=state.classes.filter(c=>c.id!==id);renderClasses();save();}
+function addCategory(classId,bonus){
+  const cls=state.classes.find(c=>c.id===classId);
+  if(cls)cls.categories.push({id:Date.now(),name:'',grade:'',weight:'',bonus:!!bonus});
+  renderClasses();save();
+}
+function removeCategory(classId,catId){
+  const cls=state.classes.find(c=>c.id===classId);
+  if(cls)cls.categories=cls.categories.filter(c=>c.id!==catId);
+  renderClasses();save();
+}
+function updateCategory(classId,catId,field,val){
+  const cls=state.classes.find(c=>c.id===classId);
+  if(cls){const cat=cls.categories.find(c=>c.id===catId);if(cat)cat[field]=val;}
+  renderClasses();save();
+}
+function updateClassName(id,val){const cls=state.classes.find(c=>c.id===id);if(cls)cls.name=val;save();}
+function calcClassGrade(cls){
+  const regular=cls.categories.filter(c=>!c.bonus);
+  let totalW=0,wSum=0;
+  regular.forEach(c=>{const g=parseFloat(c.grade),w=parseFloat(c.weight);if(!isNaN(g)&&!isNaN(w)&&w>0){wSum+=g*w;totalW+=w;}});
+  let bonus=0;cls.categories.filter(c=>c.bonus).forEach(c=>{const g=parseFloat(c.grade);if(!isNaN(g))bonus+=g;});
+  if(totalW===0)return null;
+  return Math.min(100,(wSum/totalW)+bonus);
+}
+function scoreToLetter(s){
+  if(s>=97)return{l:'A+',c:'tag-a'};if(s>=93)return{l:'A',c:'tag-a'};if(s>=90)return{l:'A−',c:'tag-a'};
+  if(s>=87)return{l:'B+',c:'tag-b'};if(s>=83)return{l:'B',c:'tag-b'};if(s>=80)return{l:'B−',c:'tag-b'};
+  if(s>=77)return{l:'C+',c:'tag-c'};if(s>=73)return{l:'C',c:'tag-c'};if(s>=70)return{l:'C−',c:'tag-c'};
+  if(s>=60)return{l:'D',c:'tag-d'};return{l:'F',c:'tag-f'};
+}
+function renderClasses(){
+  const el=document.getElementById('classes-container');
+  if(!state.classes.length){
+    el.innerHTML='<div class="card"><div class="empty-state"><i class="ti ti-book-off" style="font-size:32px;display:block;margin-bottom:8px"></i>No classes yet. Click "Add class" to get started.</div></div>';
+    return;
+  }
+  el.innerHTML=state.classes.map(cls=>{
+    const grade=calcClassGrade(cls);
+    const lg=grade!==null?scoreToLetter(grade):null;
+    const regular=cls.categories.filter(c=>!c.bonus);
+    const bonus=cls.categories.filter(c=>c.bonus);
+    const totalW=regular.reduce((s,c)=>s+(parseFloat(c.weight)||0),0);
+    const warnW=Math.abs(totalW-100)>0.5&&totalW>0;
+    return `<div class="class-card">
+      <div class="class-header">
+        <div style="display:flex;align-items:center;gap:10px">
+          <i class="ti ti-book" style="font-size:20px;color:var(--text2)"></i>
+          <input class="class-name-input" type="text" value="${cls.name.replace(/"/g,'&quot;')}" oninput="updateClassName(${cls.id},this.value)" onblur="save()">
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          ${grade!==null?`<span class="tag ${lg.c}" style="font-size:14px;padding:4px 14px">${grade.toFixed(1)}% · ${lg.l}</span>`:'<span style="font-size:13px;color:var(--text3)">No grades yet</span>'}
+          <button class="btn btn-danger btn-sm" onclick="deleteClass(${cls.id})"><i class="ti ti-trash"></i></button>
+        </div>
+      </div>
+      <div class="col-headers"><div class="col-hdr">Category</div><div class="col-hdr">Grade %</div><div class="col-hdr">Weight %</div><div></div></div>
+      ${regular.map(c=>`
+        <div class="grade-row">
+          <input type="text" value="${c.name.replace(/"/g,'&quot;')}" placeholder="e.g. Prelim 1" oninput="updateCategory(${cls.id},${c.id},'name',this.value)">
+          <input type="number" value="${c.grade}" placeholder="—" min="0" max="115" step="0.1" oninput="updateCategory(${cls.id},${c.id},'grade',this.value)">
+          <input type="number" value="${c.weight}" placeholder="%" min="0" max="100" step="1" oninput="updateCategory(${cls.id},${c.id},'weight',this.value)">
+          <button class="btn btn-danger" style="padding:6px 8px;justify-content:center" onclick="removeCategory(${cls.id},${c.id})"><i class="ti ti-trash"></i></button>
+        </div>`).join('')}
+      ${warnW?`<p class="warn-text"><i class="ti ti-alert-triangle"></i> Weights total ${totalW.toFixed(0)}% — should be 100%</p>`:''}
+      ${bonus.length?`<div style="margin-top:10px"><div class="section-label">Bonus points</div>${bonus.map(c=>`
+        <div class="bonus-row">
+          <input type="text" value="${c.name.replace(/"/g,'&quot;')}" placeholder="e.g. HEC Bonus" oninput="updateCategory(${cls.id},${c.id},'name',this.value)">
+          <input type="number" value="${c.grade}" placeholder="pts" min="0" step="0.1" oninput="updateCategory(${cls.id},${c.id},'grade',this.value)">
+          <button class="btn btn-danger" style="padding:6px 8px;justify-content:center" onclick="removeCategory(${cls.id},${c.id})"><i class="ti ti-trash"></i></button>
+        </div>`).join('')}</div>`:''}
+      <div class="actions-row">
+        <button class="btn btn-sm" onclick="addCategory(${cls.id},false)"><i class="ti ti-plus"></i> Add category</button>
+        <button class="btn btn-sm" onclick="addCategory(${cls.id},true)"><i class="ti ti-sparkles"></i> Add bonus</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+load();
+</script>
+</body>
+</html>
